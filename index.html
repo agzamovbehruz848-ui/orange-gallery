@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orange Gallery</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Crect x='6' y='8' width='20' height='16' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='13' r='2' fill='%23f97316'/%3E%3Cpath d='M9 21l5-5 3 3 3-3 3 5H9z' fill='%231c1917'/%3E%3C/svg%3E" />
+  <meta name="description" content="A simple picture gallery where you can upload photos, write descriptions underneath them, and share editable contact information." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="site-title">My Gallery</h1>
+      </div>
+      <nav class="header-actions" aria-label="Main actions">
+        <button type="button" id="uploadTriggerBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Upload Picture</span>
+        </button>
+        <button type="button" id="contactTriggerBtn" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <span>Contact</span>
+        </button>
+      </nav>
+    </header>
+
+    <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+    <main class="main" id="dropArea">
+      <section id="emptyState" class="empty-state" aria-label="Upload your first picture">
+        <button type="button" id="emptyUploadBtn" class="empty-dropzone">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <h2>Upload your first picture</h2>
+          <p>Click here or drag and drop photos onto the page. You can write a description right under each picture.</p>
+          <span class="btn btn-primary">Choose Pictures</span>
+        </button>
+      </section>
+
+      <section id="gallerySection" class="gallery-section" hidden aria-label="Uploaded pictures">
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button type="button" id="footerContactBtn" class="footer-link">Contact</button>
+    </footer>
+  </div>
+
+  <!-- Drag overlay -->
+  <div id="dragOverlay" class="drag-overlay" hidden aria-hidden="true">
+    <div class="drag-overlay-box">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>Drop pictures to upload</span>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="contactModalTitle">Contact</h2>
+        <button type="button" class="icon-close" id="closeContactBtn" aria-label="Close contact dialog">&times;</button>
+      </div>
+
+      <!-- View Mode -->
+      <div id="contactView" class="modal-body">
+        <div id="contactDisplay" class="contact-display"></div>
+        <div class="modal-actions">
+          <button type="button" id="editContactBtn" class="btn btn-primary">Edit Contact Info</button>
+          <button type="button" id="doneContactBtn" class="btn btn-outline">Close</button>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <form id="contactForm" class="modal-body" hidden>
+        <div class="field">
+          <label for="contactName">Name</label>
+          <input type="text" id="contactName" placeholder="Your name or studio" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="contactEmail">Email</label>
+          <input type="email" id="contactEmail" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="contactPhone">Phone</label>
+          <input type="tel" id="contactPhone" placeholder="+1 (555) 123-4567" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="contactSocial">Website / Social</label>
+          <input type="text" id="contactSocial" placeholder="instagram.com/yourhandle or website URL" />
+        </div>
+        <div class="field">
+          <label for="contactNote">Message / Other Info</label>
+          <textarea id="contactNote" rows="3" placeholder="Location, hours, or anything else visitors should know..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Save Contact Info</button>
+          <button type="button" id="cancelEditContactBtn" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop lightbox-backdrop" hidden role="dialog" aria-modal="true" aria-label="Picture viewer">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Close viewer">&times;</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo" hidden>Undo</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
